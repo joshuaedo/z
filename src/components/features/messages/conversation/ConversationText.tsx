@@ -1,19 +1,14 @@
 "use client";
 import { ZoomableImage } from "@/components/ui/Image";
 import Modal from "@/components/ui/Modal";
-import { redis } from "@/lib/redis";
-import { CachedMessage } from "@/types/redis";
+import { ExtendedMessage } from "@/types/db";
 import { MessageRequest } from "@/validators/message";
-import { Message, User } from "@prisma/client";
 import { useSession } from "next-auth/react";
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 interface FetchedMessageProps {
-  fetchedMessage: Message & {
-    author: User | null;
-    recipient: User | null;
-  };
+  fetchedMessage: ExtendedMessage;
 }
 
 interface SentMessageProps {
@@ -21,11 +16,7 @@ interface SentMessageProps {
 }
 
 interface MessageDisplayProps {
-  message:
-    | CachedMessage
-    | (Message & { author: User | null; recipient: User | null })
-    | MessageRequest
-    | undefined;
+  message: ExtendedMessage | MessageRequest;
   isAuthor: boolean;
   isSending?: boolean;
 }
@@ -100,36 +91,7 @@ const MessageDisplay: React.FC<MessageDisplayProps> = ({
   );
 };
 
-const FetchedMessage = ({ fetchedMessage }: FetchedMessageProps) => {
-  const [message, setMessage] = useState<
-    | CachedMessage
-    | (Message & { author: User | null; recipient: User | null })
-    | undefined
-  >(fetchedMessage);
-  useEffect(() => {
-    async function getChatMessageFromRedis() {
-      async function getChatMessage(messageId: string) {
-        try {
-          if (messageId) {
-            const cachedMessage = (await redis.hgetall(
-              `message:${messageId}`,
-            )) as CachedMessage;
-            return cachedMessage;
-          }
-        } catch (error: any) {
-          /* eslint-disable no-console */
-          console.error(error?.message);
-        }
-      }
-      const redisMessage = await getChatMessage(fetchedMessage?.id);
-
-      if (redisMessage) {
-        setMessage(redisMessage);
-      }
-    }
-    getChatMessageFromRedis();
-  }, [fetchedMessage]);
-
+const FetchedMessage = ({ fetchedMessage: message }: FetchedMessageProps) => {
   const { data: session } = useSession();
   const loggedInUser = session?.user;
   const loggedInUserIsAuthor = message?.authorId === loggedInUser?.id;

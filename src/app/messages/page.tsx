@@ -3,6 +3,8 @@ import { getAuthSession } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { getUserById } from "@/lib/user";
 import { Metadata } from "next";
+import { publicUserSelect } from '@/lib/public-user';
+import { redirect } from "next/navigation";
 
 export const dynamic = "force-dynamic";
 export const fetchCache = "force-no-store";
@@ -42,6 +44,8 @@ export async function generateMetadata(): Promise<Metadata> {
 const MessagesPage = async ({}) => {
   const session = await getAuthSession();
 
+  if (!session?.user) redirect("/sign-in");
+
   const conversations = await db.conversation.findMany({
     where: {
       participantIds: {
@@ -51,8 +55,8 @@ const MessagesPage = async ({}) => {
     include: {
       lastMessage: {
         include: {
-          recipient: true,
-          author: true,
+          recipient: { select: publicUserSelect },
+          author: { select: publicUserSelect },
         },
       },
     },

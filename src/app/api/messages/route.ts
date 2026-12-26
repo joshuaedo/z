@@ -1,18 +1,15 @@
 import { getAuthSession } from '@/lib/auth';
 import { db } from '@/lib/db';
-import { redis } from '@/lib/redis';
 import { getUserByUsername } from '@/lib/user';
 import { getParticipantIds } from '@/lib/message';
-import { CachedMessage } from '@/types/redis';
 import { MessageValidator } from '@/validators/message';
 import { z } from 'zod';
-import { pusherServer } from '@/lib/pusher';
 
 export async function PATCH(req: Request) {
   try {
     const body = await req.json();
 
-    const { authorId, recipientUsername, image, text } =
+    const { recipientUsername, image, text } =
       MessageValidator.parse(body);
 
     // Check if message is empty
@@ -51,7 +48,7 @@ export async function PATCH(req: Request) {
             messages: {
               create: [
                 {
-                  authorId,
+                  authorId: author.id,
                   text,
                   image,
                   recipientId: recipient?.id,
@@ -66,47 +63,16 @@ export async function PATCH(req: Request) {
         const newMessage = newConversation.messages[0];
 
         // Update last messageId in new conversation
-        const updatedConversation = await db.conversation.update({
+        await db.conversation.update({
           where: {
             id: newConversation.id,
           },
           data: {
             lastMessageId: newMessage.id,
           },
-          include: {
-            lastMessage: true,
-          },
         });
 
-        const cachedMessagePayload: CachedMessage = {
-          authorId,
-          text,
-          image,
-          recipientId: recipient?.id,
-          read: false,
-          createdAt: newMessage.createdAt,
-        };
-
-        // real-time updates with pusher
-        await pusherServer.trigger(
-          updatedConversation?.id,
-          'messages:new',
-          newMessage
-        );
-
-        await pusherServer.trigger(author?.email!, 'conversation:update', {
-          id: updatedConversation?.id,
-          messages: [newMessage],
-        });
-
-        await pusherServer.trigger(recipient?.email!, 'conversation:update', {
-          id: updatedConversation?.id,
-          messages: [newMessage],
-        });
-
-        await redis.hset(`message:${newMessage.id}`, cachedMessagePayload);
-
-        return new Response(cachedMessagePayload.text, { status: 200 });
+        return new Response(text, { status: 200 });
       } catch (error: any) {
         if (error instanceof z.ZodError) {
           return new Response(error.message, { status: 400 });
@@ -121,7 +87,7 @@ export async function PATCH(req: Request) {
     // Create message
     const newMessage = await db.message.create({
       data: {
-        authorId,
+        authorId: author.id,
         text,
         image,
         conversationId: conversation?.id,
@@ -131,47 +97,16 @@ export async function PATCH(req: Request) {
     });
 
     // Update last messageId in conversation
-    const updatedConversation = await db.conversation.update({
+    await db.conversation.update({
       where: {
         id: conversation?.id,
       },
       data: {
         lastMessageId: newMessage.id,
       },
-      include: {
-        lastMessage: true,
-      },
     });
 
-    const cachedMessagePayload: CachedMessage = {
-      authorId,
-      text,
-      image,
-      recipientId: recipient?.id,
-      read: false,
-      createdAt: newMessage.createdAt,
-    };
-
-    // pusher
-    await pusherServer.trigger(
-      updatedConversation?.id,
-      'messages:new',
-      newMessage
-    );
-
-    await pusherServer.trigger(author?.id!, 'conversation:update', {
-      id: updatedConversation?.id,
-      messages: [newMessage],
-    });
-
-    await pusherServer.trigger(recipient?.id!, 'conversation:update', {
-      id: updatedConversation?.id,
-      messages: [newMessage],
-    });
-
-    await redis.hset(`message:${newMessage.id}`, cachedMessagePayload);
-
-    return new Response(cachedMessagePayload.text, { status: 200 });
+    return new Response(text, { status: 200 });
   } catch (error: any) {
     if (error instanceof z.ZodError) {
       return new Response(error.message, { status: 400 });

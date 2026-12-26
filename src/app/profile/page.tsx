@@ -5,6 +5,7 @@ import ProfileCard from "@/components/features/user/profile/ProfileCard";
 import ProfileFeed from "@/components/feeds/profile/ProfileFeed";
 import SignInFireWall from "@/components/features/auth/SignInFireWall";
 import { getUserByUsername } from "@/lib/user";
+import { publicUserSelect } from '@/lib/public-user';
 
 export const dynamic = "force-dynamic";
 export const fetchCache = "force-no-store";
@@ -73,7 +74,7 @@ const ProfilePage = async () => {
     },
     include: {
       votes: true,
-      author: true,
+      author: { select: publicUserSelect },
       comments: true,
       community: true,
     },
@@ -92,7 +93,7 @@ const ProfilePage = async () => {
     },
     include: {
       votes: true,
-      author: true,
+      author: { select: publicUserSelect },
       comments: true,
       community: true,
     },
@@ -106,7 +107,7 @@ const ProfilePage = async () => {
 
   const createdCommunities = await db.community.findMany({
     where: {
-      Creator: user,
+      creatorId: user?.id,
     },
   });
 

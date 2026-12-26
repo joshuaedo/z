@@ -9,7 +9,8 @@ import { ThemeToggle } from "../ui/ThemeToggle";
 import { Plus } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import axios from "axios";
-import { Community, Session, User } from "@prisma/client";
+import { Community, Session } from "@prisma/client";
+import type { PublicUser } from '@/lib/public-user';
 import Loader from "../ui/Loader";
 import React from "react";
 import { nav } from "@/lib/nav";
@@ -18,7 +19,7 @@ import useUnreadNotifications from "@/hooks/use-unread-notifications";
 interface AsideResults {
   session: Session | null;
   subs: Community[];
-  user: User | null;
+  user: PublicUser | null;
 }
 
 interface NavButtonProps {

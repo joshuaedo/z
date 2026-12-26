@@ -1,4 +1,5 @@
-import { Community, Subscription, User } from "@prisma/client";
+import { Community, Subscription } from "@prisma/client";
+import type { ProfileUser } from '@/lib/public-user';
 import React, { FC } from "react";
 import UserAvatar from "../UserAvatar";
 import { buttonVariants } from "../../../ui/Button";
@@ -9,7 +10,7 @@ import { Session } from "next-auth";
 import { NavIcons } from "../../../layout/NavIcons";
 
 interface ProfileCardProps {
-  user: User | null;
+  user: ProfileUser | null;
   createdCommunities: Community[];
   subscriptions: Subscription[];
   session: Session | null;

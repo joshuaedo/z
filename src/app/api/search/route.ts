@@ -1,4 +1,5 @@
 import { db } from '@/lib/db';
+import { publicUserSelect } from '@/lib/public-user';
 
 export async function GET(req: Request) {
   const url = new URL(req.url);
@@ -25,9 +26,7 @@ export async function GET(req: Request) {
             startsWith: q,
           },
         },
-        include: {
-          _count: true,
-        },
+        select: publicUserSelect,
         take: 5,
       }),
     ]);

@@ -23,7 +23,7 @@ interface SubmitPageProps {
 }
 
 const SubmitPage = async ({ params }: SubmitPageProps) => {
-  const community = await getCommunityByName(params.slug, 'posts');
+  const community = await getCommunityByName(params.slug);
 
   if (!community) return notFound();
 

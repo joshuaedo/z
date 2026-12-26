@@ -1,7 +1,8 @@
 "use client";
 
 import { formatTimeToNow } from "@/lib/utils";
-import { Post as PostType, User, Vote } from "@prisma/client";
+import { Post as PostType, Vote } from "@prisma/client";
+import type { PublicUser } from '@/lib/public-user';
 import { MessageSquare } from "lucide-react";
 import { FC, useRef } from "react";
 import EditorOutput from "../../ui/EditorOutput";
@@ -15,7 +16,7 @@ type PartialVote = Pick<Vote, "type">;
 interface PostProps {
   communityName: string;
   post: PostType & {
-    author: User;
+    author: PublicUser;
     votes: Vote[];
   };
   commentAmt: number;

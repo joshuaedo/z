@@ -2,6 +2,7 @@ import { getAuthSession } from '@/lib/auth';
 import { db } from '@/lib/db';
 import PostComment from './PostComment';
 import CreateComment from './CreateComment';
+import { publicUserSelect } from '@/lib/public-user';
 
 interface CommentSectionProps {
   postId: string;
@@ -16,11 +17,11 @@ const CommentSection = async ({ postId }: CommentSectionProps) => {
       replyToId: null,
     },
     include: {
-      author: true,
+      author: { select: publicUserSelect },
       votes: true,
       replies: {
         include: {
-          author: true,
+          author: { select: publicUserSelect },
           votes: true,
         },
       },

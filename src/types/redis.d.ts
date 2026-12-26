@@ -8,12 +8,3 @@ export type CachedPost = {
   currentVote: VoteType | null;
   createdAt: Date;
 };
-
-export type CachedMessage = {
-  authorId: string;
-  text: string | undefined;
-  image: string | undefined;
-  recipientId: string;
-  read: boolean;
-  createdAt: Date;
-};

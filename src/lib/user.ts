@@ -1,5 +1,5 @@
 import { db } from '@/lib/db';
-import { User } from '@prisma/client';
+import { profileSelect } from '@/lib/public-user';
 
 type getUserOptions = {
   username?: string | undefined;
@@ -8,27 +8,18 @@ type getUserOptions = {
 };
 
 const getUser = async ({ username, id, email }: getUserOptions) => {
-  const whereCondition = username
+  const where = username
     ? { username }
     : id
     ? { id }
     : email
     ? { email }
-    : {};
+    : null;
 
-  let user: User | null;
+  // Without this, an empty lookup would return the first user in the table
+  if (!where) return null;
 
-  if (id) {
-    user = await db.user.findUnique({
-      where: whereCondition,
-    });
-  } else {
-    user = await db.user.findFirst({
-      where: whereCondition,
-    });
-  }
-
-  return user;
+  return await db.user.findUnique({ where, select: profileSelect });
 };
 
 const getUserByUsername = async (username: string | undefined) => {

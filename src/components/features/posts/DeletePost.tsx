@@ -13,13 +13,14 @@ import { MoreVertical } from 'lucide-react';
 import { PostDeletionRequest } from '@/validators/post';
 import { toast } from '@/hooks/use-toast';
 import { FC, startTransition } from 'react';
-import { Post, User, Vote } from '@prisma/client';
+import { Post, Vote } from '@prisma/client';
+import type { PublicUser } from '@/lib/public-user';
 
 interface DeletePostProps {
   post:
     | (Post & {
         votes: Vote[];
-        author: User;
+        author: PublicUser;
       })
     | null;
   isPage: boolean;

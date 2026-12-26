@@ -116,7 +116,7 @@ const SearchBar: FC<SearchBarProps> = ({}) => {
                           router.refresh();
                         }}
                         key={user.id}
-                        value={user.username}
+                        value={user.username ?? undefined}
                       >
                         <User2 className='mr-2 h-4 w-4' />
                         <a className='w-full' href={`/u/${user.username}`}>

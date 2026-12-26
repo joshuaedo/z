@@ -10,10 +10,10 @@ import {
 import UserAvatar from './UserAvatar';
 import { signOut } from 'next-auth/react';
 import { MoreVertical } from 'lucide-react';
-import { User } from '@prisma/client';
+import type { PublicUser } from '@/lib/public-user';
 
 interface UserAccountNavProps {
-  user: User | null;
+  user: PublicUser | null;
 }
 
 const UserAccountNav: FC<UserAccountNavProps> = ({ user }) => {

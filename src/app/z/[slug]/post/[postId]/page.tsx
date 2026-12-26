@@ -7,7 +7,8 @@ import { db } from "@/lib/db";
 import { redis } from "@/lib/redis";
 import { cn, formatTimeToNow } from "@/lib/utils";
 import { CachedPost } from "@/types/redis";
-import { Post, User, Vote as VoteType } from "@prisma/client";
+import { Post, Vote as VoteType } from "@prisma/client";
+import type { PublicUser } from '@/lib/public-user';
 import { ArrowBigDown } from "lucide-react";
 import { ArrowBigUp } from "lucide-react";
 import { Metadata } from "next";
@@ -17,6 +18,7 @@ import { Suspense } from "react";
 import DeletePost from "@/components/features/posts/DeletePost";
 import { getCommunityById } from "@/lib/community";
 import Loader from "@/components/ui/Loader";
+import { publicUserSelect } from '@/lib/public-user';
 
 interface PostPageProps {
   params: {
@@ -33,7 +35,7 @@ export const generateMetadata = async ({
   let post:
     | (Post & {
         votes: VoteType[];
-        author: User;
+        author: PublicUser;
       })
     | null = null;
 
@@ -42,7 +44,7 @@ export const generateMetadata = async ({
       id: params.postId,
     },
     include: {
-      author: true,
+      author: { select: publicUserSelect },
       votes: true,
     },
   });
@@ -77,7 +79,7 @@ const PostPage = async ({ params }: PostPageProps) => {
   let post:
     | (Post & {
         votes: VoteType[];
-        author: User;
+        author: PublicUser;
       })
     | null = null;
 
@@ -87,7 +89,7 @@ const PostPage = async ({ params }: PostPageProps) => {
         id: params.postId,
       },
       include: {
-        author: true,
+        author: { select: publicUserSelect },
         votes: true,
       },
     });

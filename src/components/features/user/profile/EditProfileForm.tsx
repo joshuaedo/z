@@ -27,13 +27,13 @@ import axios, { AxiosError } from "axios";
 import { useRouter } from "next/navigation";
 import { DropZone } from "../../../ui/UploadImage";
 import { startTransition } from "react";
-import { User } from "@prisma/client";
+import type { ProfileUser } from '@/lib/public-user';
 import { ProfileValidator } from "@/validators/profile";
 import UserAvatar from "../UserAvatar";
 import { Session } from "next-auth";
 
 interface EditProfileFormProps {
-  user: User | null;
+  user: ProfileUser | null;
   session: Session | null;
 }
 

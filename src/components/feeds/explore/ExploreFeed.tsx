@@ -4,6 +4,7 @@ import ExplorePosts from './ExplorePosts';
 import { getAuthSession } from '@/lib/auth';
 import { Suspense } from 'react';
 import Loader from '@/components/ui/Loader';
+import { publicUserSelect } from '@/lib/public-user';
 
 const ExploreFeed = async () => {
   const session = await getAuthSession();
@@ -39,7 +40,7 @@ const ExploreFeed = async () => {
     },
     include: {
       votes: true,
-      author: true,
+      author: { select: publicUserSelect },
       comments: true,
       community: true,
     },

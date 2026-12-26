@@ -53,7 +53,7 @@ export const authOptions: NextAuthOptions = {
       return {
         id: dbUser.id,
         name: dbUser.name,
-        email: dbUser.email,
+        email: token.email,
         picture: dbUser.image,
         username: dbUser.username,
       };

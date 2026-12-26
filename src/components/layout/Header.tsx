@@ -13,7 +13,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { useQuery } from "@tanstack/react-query";
 import axios from "axios";
-import { User } from "@prisma/client";
+import type { PublicUser } from '@/lib/public-user';
 import { ArrowLeftIcon } from "lucide-react";
 import { Button } from "../ui/Button";
 
@@ -37,7 +37,7 @@ const Header = () => {
       const { data } = await axios.get(
         `/api/user/get/by-username?u=${otherUsername}`,
       );
-      return data as User;
+      return data as PublicUser;
     },
     queryKey: ["get-user", isConversationPage],
     enabled: true,

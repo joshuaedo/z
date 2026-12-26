@@ -13,13 +13,7 @@ export async function POST(req: Request) {
 
     const body = await req.json();
 
-    const { postId, postAuthorId } = PostDeletionValidator.parse(body);
-
-    if (postAuthorId !== session?.user.id) {
-      return new Response('You are not authorized to delete this post', {
-        status: 401,
-      });
-    }
+    const { postId } = PostDeletionValidator.parse(body);
 
     const existingPost = await db.post.findUnique({
       where: {
@@ -34,9 +28,20 @@ export async function POST(req: Request) {
       },
     });
 
+    if (!existingPost) {
+      return new Response('Post not found', { status: 404 });
+    }
+
+    // Check the saved author, not the one named in the request
+    if (existingPost.authorId !== session.user.id) {
+      return new Response('You are not authorized to delete this post', {
+        status: 403,
+      });
+    }
+
     const existingComments = await db.comment.findMany({
       where: {
-        postId: existingPost?.id,
+        postId: existingPost.id,
       },
       include: {
         replies: true, // Include associated replies
@@ -70,7 +75,7 @@ export async function POST(req: Request) {
     // Now you can safely delete the post
     await db.post.delete({
       where: {
-        id: existingPost?.id,
+        id: existingPost.id,
       },
     });
     return new Response(

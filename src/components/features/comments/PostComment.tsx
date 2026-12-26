@@ -1,7 +1,8 @@
 'use client';
 import React, { FC, startTransition, useRef, useState } from 'react';
 import UserAvatar from '../user/UserAvatar';
-import { Comment, CommentVote, User } from '@prisma/client';
+import { Comment, CommentVote } from '@prisma/client';
+import type { PublicUser } from '@/lib/public-user';
 import { formatTimeToNow } from '@/lib/utils';
 import CommentVotes from './CommentVotes';
 import { Button } from '../../ui/Button';
@@ -19,7 +20,7 @@ import Link from 'next/link';
 
 type ExtendedComment = Comment & {
   votes: CommentVote[];
-  author: User;
+  author: PublicUser;
 };
 interface PostCommentProps {
   comment: ExtendedComment;

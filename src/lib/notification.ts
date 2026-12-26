@@ -1,5 +1,6 @@
 import { db } from "@/lib/db";
 import { ExtendedNotification } from "@/types/db";
+import { publicUserSelect } from '@/lib/public-user';
 
 type getNotificationsOptions = {
   recipientId?: string;
@@ -27,12 +28,12 @@ const getNotifications = async ({
       createdAt: "desc",
     },
     include: {
-      sender: true,
+      sender: { select: publicUserSelect },
       post: {
         include: {
           community: true,
           votes: true,
-          author: true,
+          author: { select: publicUserSelect },
           comments: true,
         },
       },

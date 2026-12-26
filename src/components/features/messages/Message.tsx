@@ -2,7 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { FC, useEffect, useState } from "react";
-import { Message as MessageType, User } from "@prisma/client";
+import { Message as MessageType } from "@prisma/client";
+import type { PublicUser } from '@/lib/public-user';
 import { cn, formatMessageTimestamp, truncateString } from "@/lib/utils";
 import { buttonVariants } from "@/components/ui/Button";
 import UserAvatar from "../user/UserAvatar";
@@ -10,15 +11,15 @@ import UserAvatar from "../user/UserAvatar";
 interface MessageProps {
   message:
     | (MessageType & {
-        recipient: User | null;
-        author: User | null;
+        recipient: PublicUser | null;
+        author: PublicUser | null;
       })
     | null;
   userId?: string | null;
 }
 
 const Message: FC<MessageProps> = ({ message, userId }) => {
-  const [user, setUser] = useState<User | null | undefined>(null);
+  const [user, setUser] = useState<PublicUser | null | undefined>(null);
   const router = useRouter();
   const recipient = message?.recipient;
   const author = message?.author;

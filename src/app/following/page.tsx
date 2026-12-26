@@ -2,6 +2,7 @@ import { getAuthSession } from '@/lib/auth';
 import { db } from '@/lib/db';
 import FollowingFeed from '@/components/feeds/following/FollowingFeed';
 import SignInFireWall from '@/components/features/auth/SignInFireWall';
+import { publicUserSelect } from '@/lib/public-user';
 
 export const metadata = {
   title: 'Home on Z',
@@ -45,7 +46,7 @@ export default async function HomePage() {
     },
     include: {
       votes: true,
-      author: true,
+      author: { select: publicUserSelect },
       comments: true,
       community: true,
     },

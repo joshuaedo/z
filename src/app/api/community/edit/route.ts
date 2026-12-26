@@ -1,5 +1,5 @@
 import { getAuthSession } from '@/lib/auth';
-import { getCommunityByName } from '@/lib/community';
+import { getCommunityById, getCommunityByName } from '@/lib/community';
 import { db, restrictedNames } from '@/lib/db';
 import { EditCommunityValidator } from '@/validators/community';
 import { z } from 'zod';
@@ -20,30 +20,22 @@ export async function PATCH(req: Request) {
       return new Response('Community name is restricted', { status: 412 });
     }
 
-    const communityExists = await getCommunityByName(name);
+    const community = await getCommunityById(id);
 
-    if (communityExists) {
-      if (communityExists?.creatorId === session.user.id) {
-        try {
-          const community = await db.community.update({
-            where: {
-              id,
-            },
-            data: {
-              name,
-              description,
-              image,
-              updatedAt: new Date(), // Set the update date
-            },
-          });
-          return new Response(community?.name);
-        } catch (err) {
-          console.error('Error updating community:', err);
-          return new Response('Failed to update community', { status: 500 });
-        }
-      } else {
-        return new Response('Community already exists', { status: 409 });
-      }
+    if (!community) {
+      return new Response('Community not found', { status: 404 });
+    }
+
+    if (community.creatorId !== session.user.id) {
+      return new Response('Only the creator can edit this community', {
+        status: 403,
+      });
+    }
+
+    const nameOwner = await getCommunityByName(name);
+
+    if (nameOwner && nameOwner.id !== community.id) {
+      return new Response('Community already exists', { status: 409 });
     }
 
     const updatedCommunity = await db.community.update({

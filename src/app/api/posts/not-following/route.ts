@@ -1,6 +1,7 @@
 import { getAuthSession } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { z } from 'zod';
+import { publicUserSelect } from '@/lib/public-user';
 
 export async function GET(req: Request) {
   const url = new URL(req.url);
@@ -60,7 +61,7 @@ export async function GET(req: Request) {
       include: {
         community: true,
         votes: true,
-        author: true,
+        author: { select: publicUserSelect },
         comments: true,
       },
       where: whereClause,

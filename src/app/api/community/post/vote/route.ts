@@ -5,6 +5,7 @@ import { VoteValidator } from '@/validators/vote';
 import { CachedPost } from '@/types/redis';
 import { z } from 'zod';
 import { getUserById } from '@/lib/user';
+import { publicUserSelect } from '@/lib/public-user';
 
 const CACHE_AFTER_UPVOTES = 1;
 
@@ -32,7 +33,7 @@ export async function PATCH(req: Request) {
         id: postId,
       },
       include: {
-        author: true,
+        author: { select: publicUserSelect },
         votes: true,
       },
     });

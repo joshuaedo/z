@@ -4,20 +4,20 @@ import {
   Message,
   Notification,
   Post,
-  User,
   Vote,
 } from "@prisma/client";
+import type { PublicUser } from "@/lib/public-user";
 
 export type ExtendedPost = Post & {
   community: Community;
   votes: Vote[];
-  author: User;
+  author: PublicUser;
   comments: Comment[];
 };
 
 export type ExtendedMessage = Message & {
-  author: User | null;
-  recipient: User | null;
+  author: PublicUser | null;
+  recipient: PublicUser | null;
 };
 
 export type ExtendedSubscription = Subscription & {
@@ -25,7 +25,7 @@ export type ExtendedSubscription = Subscription & {
 };
 
 export type ExtendedNotification = Notification & {
-  sender: User | null;
+  sender: PublicUser | null;
   post: ExtendedPost | null;
   subscribe: ExtendedSubscription | null;
   comment: Comment | null;
@@ -36,7 +36,7 @@ export type NotificationClientProps = {
   children: React.ReactNode;
   href: string;
   icon: React.ReactNode;
-  sender?: User | null;
+  sender?: PublicUser | null;
   text?: string | null;
   createdAt?: Date | null;
   isRead?: boolean | null;

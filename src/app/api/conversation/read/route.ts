@@ -15,6 +15,16 @@ export async function PATCH(req: Request) {
 
     const { conversationId } = ReadConversationValidator.parse(body);
 
+    const conversation = await db.conversation.findUnique({
+      where: { id: conversationId },
+      select: { lastMessage: { select: { recipientId: true } } },
+    });
+
+    // Only the person the last message was sent to can mark it as read
+    if (conversation?.lastMessage?.recipientId !== session.user.id) {
+      return new Response("Not allowed", { status: 403 });
+    }
+
     await db.conversation.update({
       where: {
         id: conversationId,

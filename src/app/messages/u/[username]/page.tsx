@@ -4,6 +4,8 @@ import { db } from "@/lib/db";
 import { getUserByUsername } from "@/lib/user";
 import { getParticipantIds } from "@/lib/message";
 import { Metadata } from "next";
+import { publicUserSelect } from '@/lib/public-user';
+import { redirect } from "next/navigation";
 
 export async function generateMetadata({
   params,
@@ -55,6 +57,8 @@ const ConversationPage = async ({ params }: ConversationPageProps) => {
 
   const session = await getAuthSession();
 
+  if (!session?.user) redirect("/sign-in");
+
   const user = await getUserByUsername(username);
 
   const participantIds = await getParticipantIds(session?.user?.id, user?.id);
@@ -66,8 +70,8 @@ const ConversationPage = async ({ params }: ConversationPageProps) => {
     include: {
       messages: {
         include: {
-          author: true,
-          recipient: true,
+          author: { select: publicUserSelect },
+          recipient: { select: publicUserSelect },
         },
         orderBy: {
           createdAt: "desc",
@@ -75,8 +79,8 @@ const ConversationPage = async ({ params }: ConversationPageProps) => {
       },
       lastMessage: {
         include: {
-          author: true,
-          recipient: true,
+          author: { select: publicUserSelect },
+          recipient: { select: publicUserSelect },
         },
       },
     },

@@ -2,6 +2,7 @@ import { INFINITE_SCROLLING_PAGINATION_RESULTS } from '@/config';
 import { db } from '@/lib/db';
 import { ExtendedPost } from '@/types/db';
 import { Community } from '@prisma/client';
+import { publicUserSelect } from '@/lib/public-user';
 
 type getCommunityOptions = {
   name?: string;
@@ -27,7 +28,7 @@ const getCommunity = async ({
       include: {
         posts: {
           include: {
-            author: true,
+            author: { select: publicUserSelect },
             votes: true,
             comments: true,
             community: true,

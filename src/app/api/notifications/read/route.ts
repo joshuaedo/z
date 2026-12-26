@@ -15,14 +15,19 @@ export async function PATCH(req: Request) {
 
     const { notificationId } = ReadNotificationValidator.parse(body);
 
-    await db.notification.update({
+    const { count } = await db.notification.updateMany({
       where: {
         id: notificationId,
+        recipientId: session.user.id,
       },
       data: {
         read: true,
       },
     });
+
+    if (count === 0) {
+      return new Response("Notification not found", { status: 404 });
+    }
 
     return new Response(notificationId);
   } catch (error) {

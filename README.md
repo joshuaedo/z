@@ -76,8 +76,8 @@ To kickstart your journey with this repository locally, follow the steps below:
    PUSHER_SECRET="your_pusher_secret"
    
    # Redis Configuration
-   NEXT_PUBLIC_REDIS_SECRET="your_redis_secret"
-   NEXT_PUBLIC_REDIS_URL="https://your-redis-url.com"
+   REDIS_SECRET="your_redis_secret"
+   REDIS_URL="https://your-redis-url.com"
    
    # UploadThing Configuration
    UPLOADTHING_APP_ID="your_uploadthing_app_id"

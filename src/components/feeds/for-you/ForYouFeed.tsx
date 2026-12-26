@@ -3,6 +3,7 @@ import { db } from '@/lib/db';
 import { Suspense } from 'react';
 import Loader from '@/components/ui/Loader';
 import ForYouPosts from './ForYouPosts';
+import { publicUserSelect } from '@/lib/public-user';
 
 const ForYouFeed = async () => {
   const posts = await db.post.findMany({
@@ -11,7 +12,7 @@ const ForYouFeed = async () => {
     },
     include: {
       votes: true,
-      author: true,
+      author: { select: publicUserSelect },
       comments: true,
       community: true,
     },

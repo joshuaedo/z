@@ -1,6 +1,13 @@
+import { getAuthSession } from "@/lib/auth";
 import axios from "axios";
 
 export async function GET(req: Request) {
+  const session = await getAuthSession();
+
+  if (!session?.user) {
+    return new Response("Unauthorized", { status: 401 });
+  }
+
   const a = new URL(req.url);
   const href = a.searchParams.get("url");
 

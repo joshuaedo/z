@@ -2,11 +2,11 @@
 
 import React, { FC } from "react";
 import EditProfileForm from "./EditProfileForm";
-import { User } from "@prisma/client";
+import type { ProfileUser } from '@/lib/public-user';
 import { Session } from "next-auth";
 
 interface EditProfileProps {
-  user: User | null;
+  user: ProfileUser | null;
   session: Session | null;
 }
 
