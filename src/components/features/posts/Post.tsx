@@ -155,7 +155,6 @@ const Post: FC<PostProps> = ({
 
       <div className="flex items-center justify-between gap-3 border-t border-zinc-200 bg-gray-50 pl-2 pr-4 text-sm dark:border-[#333333] dark:bg-[#0A0A0A]">
         <VoteClient
-          inline
           postId={post.id}
           initialVotesAmt={votesAmt}
           initialVote={currentVote?.type}

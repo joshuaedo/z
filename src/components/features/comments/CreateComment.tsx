@@ -1,6 +1,5 @@
 'use client';
 import React, { FC, startTransition, useState } from 'react';
-import { Label } from '../../ui/Label';
 import { Textarea } from '../../ui/TextArea';
 import { Button } from '../../ui/Button';
 import { useMutation } from '@tanstack/react-query';
@@ -56,27 +55,23 @@ const CreateComment: FC<CreateCommentProps> = ({ postId, replyToId }) => {
   });
 
   return (
-    <div className='grid w-full gap-1.5'>
-      <Label htmlFor='comment'>Reply</Label>
-      <div className='mt-2'>
-        <Textarea
-          id='comment'
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          rows={1}
-          placeholder='Post your reply!'
-        />
-
-        <div className='mt-2 flex justify-end'>
-          <Button
-            isLoading={isLoading}
-            disabled={input.length === 0}
-            onClick={() => comment({ postId, text: input, replyToId })}
-          >
-            Post
-          </Button>
-        </div>
-      </div>
+    <div className='flex items-end gap-2'>
+      <Textarea
+        aria-label='Your reply'
+        value={input}
+        onChange={(e) => setInput(e.target.value)}
+        rows={1}
+        placeholder='Post your reply!'
+        className='min-h-[44px] py-2.5 text-base md:text-[0.9375rem]'
+      />
+      <Button
+        className='h-[46px] shrink-0'
+        isLoading={isLoading}
+        disabled={input.trim().length === 0}
+        onClick={() => comment({ postId, text: input, replyToId })}
+      >
+        Post
+      </Button>
     </div>
   );
 };

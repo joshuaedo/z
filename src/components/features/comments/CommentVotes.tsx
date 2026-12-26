@@ -70,28 +70,30 @@ const CommentVotes: FC<CommentVotesProps> = ({
   });
 
   return (
-    <div className='flex gap-2'>
+    <div className='flex items-center'>
       <button
         onClick={() => vote('UP')}
         aria-label='upvote'
-        className='py-2 flex justify-center items-center'
+        aria-pressed={currentVote?.type === 'UP'}
+        className='grid h-10 w-9 place-items-center'
       >
         <ArrowBigUp
-          className={cn('h-4 w-4 md:h-5 md:w-5 text-muted-foreground', {
+          className={cn('h-[1.125rem] w-[1.125rem]', {
             'text-purple-500 fill-purple-500': currentVote?.type === 'UP',
           })}
         />
       </button>
-
-      <p className='text-center py-2 font-medium text-sm '>{votesAmt}</p>
-
+      <span className='min-w-[1rem] text-center font-semibold tabular-nums'>
+        {votesAmt}
+      </span>
       <button
         onClick={() => vote('DOWN')}
-        aria-label='upvote'
-        className='py-2 flex justify-center items-center'
+        aria-label='downvote'
+        aria-pressed={currentVote?.type === 'DOWN'}
+        className='grid h-10 w-9 place-items-center'
       >
         <ArrowBigDown
-          className={cn('h-4 w-4 md:h-5 md:w-5 text-muted-foreground', {
+          className={cn('h-[1.125rem] w-[1.125rem]', {
             'text-red-500 fill-red-500': currentVote?.type === 'DOWN',
           })}
         />

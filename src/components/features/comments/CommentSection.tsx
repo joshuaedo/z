@@ -1,25 +1,28 @@
-import { getAuthSession } from '@/lib/auth';
+import Link from 'next/link';
 import { db } from '@/lib/db';
-import PostComment from './PostComment';
-import CreateComment from './CreateComment';
 import { publicUserSelect } from '@/lib/public-user';
+import { cn, countVotes } from '@/lib/utils';
+import { buttonVariants } from '@/components/ui/Button';
+import CreateComment from './CreateComment';
+import PostComment from './PostComment';
 
 interface CommentSectionProps {
   postId: string;
+  userId?: string;
 }
 
-const CommentSection = async ({ postId }: CommentSectionProps) => {
-  const session = await getAuthSession();
-
+const CommentSection = async ({ postId, userId }: CommentSectionProps) => {
   const comments = await db.comment.findMany({
     where: {
-      postId: postId,
+      postId,
       replyToId: null,
     },
+    orderBy: { createdAt: 'asc' },
     include: {
       author: { select: publicUserSelect },
       votes: true,
       replies: {
+        orderBy: { createdAt: 'asc' },
         include: {
           author: { select: publicUserSelect },
           votes: true,
@@ -27,71 +30,58 @@ const CommentSection = async ({ postId }: CommentSectionProps) => {
       },
     },
   });
+
+  const show = (comment: (typeof comments)[number]['replies'][number]) => (
+    <PostComment
+      postId={postId}
+      comment={comment}
+      votesAmt={countVotes(comment.votes)}
+      currentVote={comment.votes.find((vote) => vote.userId === userId)}
+    />
+  );
+
   return (
-    <div className='flex flex-col gap-y-4'>
-      <hr className='w-full h-px my-3' />
+    <div className='px-4 py-4'>
+      {userId ? (
+        <CreateComment postId={postId} />
+      ) : (
+        <div className='flex items-center justify-between gap-3'>
+          <p className='text-[0.9375rem] text-muted-foreground'>
+            Sign in to reply or vote.
+          </p>
+          <Link
+            href='/sign-in'
+            className={cn(buttonVariants({ variant: 'outline' }), 'shrink-0')}
+          >
+            Sign in
+          </Link>
+        </div>
+      )}
 
-      <CreateComment postId={postId} />
-
-      <div className='flex flex-col gap-y-6 mt-4'>
-        {comments
-          .filter((comment) => !comment.replyToId)
-          .map((topLevelComment) => {
-            const topLevelCommentVotesAmt = topLevelComment.votes.reduce(
-              (acc, vote) => {
-                if (vote.type === 'UP') return acc + 1;
-                if (vote.type === 'DOWN') return acc - 1;
-                return acc;
-              },
-              0
-            );
-
-            const topLevelCommentVote = topLevelComment.votes.find(
-              (vote) => vote.userId === session?.user.id
-            );
-
-            return (
-              <div key={topLevelComment.id} className='flex flex-col'>
-                <div className='mb-2'>
-                  <PostComment
-                    postId={postId}
-                    votesAmt={topLevelCommentVotesAmt}
-                    currentVote={topLevelCommentVote}
-                    comment={topLevelComment}
-                  />
-                </div>
-
-                {topLevelComment.replies
-                  .sort((a, b) => b.votes.length - a.votes.length)
-                  .map((reply) => {
-                    const replyVotesAmt = reply.votes.reduce((acc, vote) => {
-                      if (vote.type === 'UP') return acc + 1;
-                      if (vote.type === 'DOWN') return acc - 1;
-                      return acc;
-                    }, 0);
-
-                    const replyVote = reply.votes.find(
-                      (vote) => vote.userId === session?.user.id
-                    );
-
-                    return (
-                      <div
-                        key={reply.id}
-                        className='ml-2 py-2 pl-4 border-l-2 border-zinc-200'
-                      >
-                        <PostComment
-                          comment={reply}
-                          currentVote={replyVote}
-                          votesAmt={replyVotesAmt}
-                          postId={postId}
-                        />
-                      </div>
-                    );
-                  })}
+      {comments.length > 0 && (
+        <ul className='mt-5 space-y-5'>
+          {comments.map((comment) => (
+            <li key={comment.id}>
+              <div className='border-l-2 border-purple-500 pl-3'>
+                {show(comment)}
               </div>
-            );
-          })}
-      </div>
+
+              {comment.replies.length > 0 && (
+                <ul className='ml-3.5 mt-3 space-y-3'>
+                  {comment.replies.map((reply) => (
+                    <li
+                      key={reply.id}
+                      className='border-l-2 border-zinc-200 pl-3 dark:border-[#333333]'
+                    >
+                      {show(reply)}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 };

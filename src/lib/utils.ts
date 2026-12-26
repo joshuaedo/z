@@ -108,3 +108,8 @@ export function formatMessageTimestamp(timestamp: Date): string {
     return timestamp.toLocaleDateString("en-US", options);
   }
 }
+
+// Votes up minus votes down
+export function countVotes(votes: { type: string }[]) {
+  return votes.reduce((sum, { type }) => sum + (type === 'UP' ? 1 : -1), 0);
+}

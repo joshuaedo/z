@@ -13,13 +13,15 @@ const Output = dynamic(
 
 interface EditorOutputProps {
   content: any;
+  // For a short post without a title
+  large?: boolean;
 }
 
-const style = {
-  paragraph: {
-    fontSize: '0.875rem',
-    lineHeight: '1.25rem',
-  },
+const paragraph = { fontSize: '0.9375rem', lineHeight: '1.5rem' };
+const largeParagraph = {
+  fontSize: '1.25rem',
+  lineHeight: '1.75rem',
+  fontWeight: 600,
 };
 
 const renderers = {
@@ -27,11 +29,11 @@ const renderers = {
   code: CustomCodeRenderer,
 };
 
-const EditorOutput: FC<EditorOutputProps> = ({ content }) => {
+const EditorOutput: FC<EditorOutputProps> = ({ content, large = false }) => {
   return (
     // @ts-ignore
     <Output
-      style={style}
+      style={{ paragraph: large ? largeParagraph : paragraph }}
       data={content}
       className='text-sm'
       renderers={renderers}

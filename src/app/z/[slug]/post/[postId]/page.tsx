@@ -1,24 +1,18 @@
-import CommentSection from "@/components/features/comments/CommentSection";
-import EditorOutput from "@/components/ui/EditorOutput";
-import Vote from "@/components/features/votes/Vote";
-import { Button } from "@/components/ui/Button";
-import { getAuthSession } from "@/lib/auth";
-import { db } from "@/lib/db";
-import { redis } from "@/lib/redis";
-import { cn, formatTimeToNow } from "@/lib/utils";
-import { CachedPost } from "@/types/redis";
-import { Post, Vote as VoteType } from "@prisma/client";
-import type { PublicUser } from '@/lib/public-user';
-import { ArrowBigDown } from "lucide-react";
-import { ArrowBigUp } from "lucide-react";
-import { Metadata } from "next";
-import Link from "next/link";
-import { notFound } from "next/navigation";
-import { Suspense } from "react";
-import DeletePost from "@/components/features/posts/DeletePost";
-import { getCommunityById } from "@/lib/community";
-import Loader from "@/components/ui/Loader";
+import { Metadata } from 'next';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { Suspense } from 'react';
+import CommentSection from '@/components/features/comments/CommentSection';
+import CommunityPicture from '@/components/features/home/CommunityPicture';
+import DeletePost from '@/components/features/posts/DeletePost';
+import VoteClient from '@/components/features/votes/VoteClient';
+import EditorOutput from '@/components/ui/EditorOutput';
+import Loader from '@/components/ui/Loader';
+import { getAuthSession } from '@/lib/auth';
+import { db } from '@/lib/db';
+import { postParagraphs } from '@/lib/post-text';
 import { publicUserSelect } from '@/lib/public-user';
+import { countVotes, formatTimeToNow } from '@/lib/utils';
 
 interface PostPageProps {
   params: {
@@ -26,31 +20,18 @@ interface PostPageProps {
   };
 }
 
-export const dynamic = "force-dynamic";
-export const fetchCache = "force-no-store";
+export const dynamic = 'force-dynamic';
+export const fetchCache = 'force-no-store';
 
 export const generateMetadata = async ({
   params,
 }: PostPageProps): Promise<Metadata> => {
-  let post:
-    | (Post & {
-        votes: VoteType[];
-        author: PublicUser;
-      })
-    | null = null;
-
-  post = await db.post.findFirst({
-    where: {
-      id: params.postId,
-    },
-    include: {
-      author: { select: publicUserSelect },
-      votes: true,
-    },
+  const post = await db.post.findUnique({
+    where: { id: params.postId },
+    select: { title: true, author: { select: { username: true } } },
   });
 
-  const author = post?.author.username;
-  const title = `${author} posted on Z`;
+  const title = `${post?.author.username} posted on Z`;
   const description = post?.title;
 
   return {
@@ -61,7 +42,7 @@ export const generateMetadata = async ({
       description,
     },
     twitter: {
-      card: "summary_large_image",
+      card: 'summary_large_image',
       title,
       description,
     },
@@ -69,164 +50,82 @@ export const generateMetadata = async ({
 };
 
 const PostPage = async ({ params }: PostPageProps) => {
-  const community = await getCommunityById(params.postId);
-  const session = await getAuthSession();
-
-  const cachedPost = (await redis.hgetall(
-    `post:${params.postId}`,
-  )) as CachedPost;
-
-  let post:
-    | (Post & {
-        votes: VoteType[];
-        author: PublicUser;
-      })
-    | null = null;
-
-  if (!cachedPost) {
-    post = await db.post.findFirst({
-      where: {
-        id: params.postId,
-      },
+  const [session, post] = await Promise.all([
+    getAuthSession(),
+    db.post.findUnique({
+      where: { id: params.postId },
       include: {
         author: { select: publicUserSelect },
         votes: true,
+        community: { select: { name: true, image: true } },
+        _count: { select: { comments: true } },
       },
-    });
-  }
+    }),
+  ]);
 
-  const postId = post?.id ?? cachedPost?.id;
-  const postTitle = post?.title ?? cachedPost?.title;
-  const titleExists =
-    postTitle !== null &&
-    postTitle !== undefined &&
-    postTitle !== "" &&
-    postTitle !== " ";
-  const authorUsername = post?.author?.username ?? cachedPost?.authorUsername;
-  const authorId = post?.author?.id;
-  const isAuthor = session?.user.id === authorId;
-  const communityName = community?.name;
+  if (!post) return notFound();
 
-  if (!post && !cachedPost) return notFound();
+  const { community, author } = post;
+  const userId = session?.user?.id;
+  const title = post.title?.trim();
+  // A short post without a title reads as its own headline, as in the feed
+  const short = !title && postParagraphs(post.content).join(' ').length <= 200;
+  const commentAmt = post._count.comments;
 
   return (
-    <>
-      <div className="rounded-md bg-white dark:bg-[#000000] shadow dark:border border-[#333333]">
-        <div
-          className={`${
-            titleExists ? "py-4" : "py-2"
-          } pr-4 md:px-6  flex justify-between`}
-        >
-          <Suspense fallback={<VoteShell />}>
-            {/* @ts-expect-error Server Component */}
-            <Vote
-              postId={postId}
-              getData={async () => {
-                return await db.post.findUnique({
-                  where: {
-                    id: params.postId,
-                  },
-                  include: {
-                    votes: true,
-                  },
-                });
-              }}
-            />
-          </Suspense>
-
-          <div className="w-0 flex-1 relative">
-            <div className={`mt-1 text-2xs text-muted-foreground`}>
-              {communityName ? (
-                <>
-                  <a
-                    className="underline dark:text-white text-sm underline-offset-2"
-                    href={`/z/${communityName}`}
-                  >
-                    z/{communityName}
-                  </a>
-
-                  <span className="px-1">•</span>
-                </>
-              ) : null}
-              {authorUsername && (
-                <span className="">
-                  Posted by{" "}
-                  <Link href={`/u/${authorUsername}`}>
-                    {authorUsername?.length! < 3
-                      ? authorUsername
-                      : `u/${authorUsername}`}
-                  </Link>{" "}
-                </span>
-              )}
-              {formatTimeToNow(
-                new Date(post?.createdAt ?? cachedPost.createdAt),
-              )}
-              {isAuthor && <DeletePost post={post} isPage={true} />}
-            </div>
-
-            {titleExists && (
-              <h1 className="text-lg font-semibold py-2 leading-6 dark:text-white">
-                {postTitle}
-              </h1>
+    <article className='overflow-hidden rounded-md border border-zinc-200 bg-white dark:border-[#333333] dark:bg-[#000000]'>
+      <div className='relative flex items-center gap-3 px-4 pr-12 pt-4'>
+        <CommunityPicture community={community} size={40} />
+        <div className='min-w-0'>
+          <Link
+            href={`/z/${community.name}`}
+            className='block break-words font-bold leading-snug'
+          >
+            z/{community.name}
+          </Link>
+          <p className='text-sm text-muted-foreground'>
+            {author.username && (
+              <>
+                <Link href={`/u/${author.username}`}>u/{author.username}</Link>
+                ,{' '}
+              </>
             )}
-
-            <div
-              className={`${
-                titleExists ? "" : "py-3"
-              } relative text-sm w-full overflow-clip`}
-            >
-              <EditorOutput content={post?.content ?? cachedPost?.content} />
-            </div>
+            {formatTimeToNow(new Date(post.createdAt))}
+          </p>
+        </div>
+        {!!userId && userId === author.id && (
+          <div className='absolute right-4 top-4'>
+            <DeletePost post={post} isPage={true} />
           </div>
-        </div>
-
-        <div className={`px-4 md:px-6`}>
-          <Suspense fallback={<Loader />}>
-            {/* @ts-expect-error Server Component */}
-            <CommentSection postId={postId} />
-          </Suspense>
-        </div>
+        )}
       </div>
-    </>
+
+      <div className='break-words px-4 pb-4 pt-3'>
+        {title && (
+          <h1 className='mb-2 text-xl font-bold leading-snug'>{title}</h1>
+        )}
+        <EditorOutput content={post.content} large={short} />
+      </div>
+
+      <div className='flex items-center justify-between gap-3 border-y border-zinc-200 bg-gray-50 pl-2 pr-4 text-sm dark:border-[#333333] dark:bg-[#0A0A0A]'>
+        <VoteClient
+          postId={post.id}
+          initialVotesAmt={countVotes(post.votes)}
+          initialVote={post.votes.find((vote) => vote.userId === userId)?.type}
+        />
+        <p className='py-3 font-semibold'>
+          {commentAmt === 0
+            ? 'No replies yet'
+            : `${commentAmt} comment${commentAmt === 1 ? '' : 's'}`}
+        </p>
+      </div>
+
+      <Suspense fallback={<Loader />}>
+        {/* @ts-expect-error Server Component */}
+        <CommentSection postId={post.id} userId={userId} />
+      </Suspense>
+    </article>
   );
 };
-
-function VoteShell() {
-  return (
-    <div className="flex flex-col w-12 md:w-20 md:gap-4 md:pr-6 md:pb-4">
-      <Button
-        size="sm"
-        variant="ghost"
-        aria-label="upvote"
-        className="hidden md:inline-flex"
-      >
-        <ArrowBigUp className={cn("h-4 w-4 md:h-5 md:w-5")} />
-      </Button>
-      <button
-        aria-label="upvote"
-        className="py-2 flex justify-center items-center md:hidden"
-      >
-        <ArrowBigUp className={cn("h-4 w-4 md:h-5 md:w-5")} />
-      </button>
-
-      <Loader />
-
-      <Button
-        size="sm"
-        variant="ghost"
-        aria-label="downvote"
-        className="hidden md:inline-flex"
-      >
-        <ArrowBigDown className={cn("h-4 w-4 md:h-5 md:w-5")} />
-      </Button>
-      <button
-        aria-label="upvote"
-        className="py-2 flex justify-center items-center md:hidden"
-      >
-        <ArrowBigDown className={cn("h-4 w-4 md:h-5 md:w-5")} />
-      </button>
-    </div>
-  );
-}
 
 export default PostPage;

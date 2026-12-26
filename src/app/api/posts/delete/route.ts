@@ -19,13 +19,7 @@ export async function POST(req: Request) {
       where: {
         id: postId,
       },
-      include: {
-        comments: {
-          include: {
-            votes: true,
-          },
-        },
-      },
+      select: { authorId: true },
     });
 
     if (!existingPost) {
@@ -39,45 +33,16 @@ export async function POST(req: Request) {
       });
     }
 
-    const existingComments = await db.comment.findMany({
-      where: {
-        postId: existingPost.id,
-      },
-      include: {
-        replies: true, // Include associated replies
-      },
-    });
+    // All of it goes, or none of it: a failure must not leave a post without
+    // its comments. Replies go before the comments they answer.
+    await db.$transaction([
+      db.commentVote.deleteMany({ where: { comment: { postId } } }),
+      db.comment.deleteMany({ where: { postId, replyToId: { not: null } } }),
+      db.comment.deleteMany({ where: { postId } }),
+      db.vote.deleteMany({ where: { postId } }),
+      db.post.delete({ where: { id: postId } }),
+    ]);
 
-    for (const comment of existingComments) {
-      // Attempt to delete the comment and handle any potential errors
-      try {
-        // Delete associated replies first
-        for (const reply of comment.replies) {
-          await db.comment.delete({
-            where: {
-              id: reply?.id,
-            },
-          });
-        }
-
-        // Now delete the comment itself
-        await db.comment.delete({
-          where: {
-            id: comment?.id,
-          },
-        });
-      } catch (error) {
-        // Handle errors, log them, or skip the deletion if the comment no longer exists
-        console.error(`Error deleting comment ${comment?.id}:`, error);
-      }
-    }
-
-    // Now you can safely delete the post
-    await db.post.delete({
-      where: {
-        id: existingPost.id,
-      },
-    });
     return new Response(
       JSON.stringify({ message: 'Post deleted successfully' }),
       {

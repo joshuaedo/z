@@ -1,15 +1,13 @@
 'use client';
-import React, { FC, startTransition, useRef, useState } from 'react';
+import React, { FC, startTransition, useState } from 'react';
 import UserAvatar from '../user/UserAvatar';
 import { Comment, CommentVote } from '@prisma/client';
 import type { PublicUser } from '@/lib/public-user';
 import { formatTimeToNow } from '@/lib/utils';
 import CommentVotes from './CommentVotes';
 import { Button } from '../../ui/Button';
-import { MessageSquare } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
-import { Label } from '@radix-ui/react-dropdown-menu';
 import { Textarea } from '../../ui/TextArea';
 import { useMutation } from '@tanstack/react-query';
 import { CommentRequest } from '@/validators/comment';
@@ -35,7 +33,6 @@ const PostComment: FC<PostCommentProps> = ({
   currentVote,
   postId,
 }) => {
-  const commentRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
   const { loginToast } = useCustomToast();
   const { data: session } = useSession();
@@ -72,14 +69,18 @@ const PostComment: FC<PostCommentProps> = ({
       startTransition(() => {
         router.refresh();
         setIsReplying(false);
+        setInput('');
       });
     },
   });
 
   return (
-    <div ref={commentRef} className='flex flex-col space-y-3'>
-      <div className='flex items-center'>
-        <Link href={`/u/${comment.author.username}`}>
+    <div>
+      <div className='flex items-center gap-2 text-[0.8125rem] text-muted-foreground'>
+        <Link
+          href={`/u/${comment.author.username}`}
+          className='flex min-w-0 items-center gap-2 font-semibold'
+        >
           <UserAvatar
             user={{
               name: comment.author.name || null,
@@ -87,78 +88,65 @@ const PostComment: FC<PostCommentProps> = ({
             }}
             className='h-6 w-6'
           />
+          <span className='truncate'>u/{comment.author.username}</span>
         </Link>
-
-        <div className='ml-2 flex items-center gap-x-2'>
-          <a href={`/u/${comment.author.username}`}>
-            <p className='text-xs font-medium'>u/{comment.author.username}</p>
-          </a>
-          <p className='max-h-40 truncate text-xs text-muted-foreground'>
-            {formatTimeToNow(new Date(comment.createdAt))}
-          </p>
-        </div>
+        <span className='shrink-0'>
+          {formatTimeToNow(new Date(comment.createdAt))}
+        </span>
       </div>
 
-      <p className='text-sm'>{comment.text}</p>
+      <p className='mt-1.5 whitespace-pre-line break-words text-[0.9375rem]'>
+        {comment.text}
+      </p>
 
-      <div className='flex gap-2 items-center flex-wrap'>
+      <div className='-ml-2.5 flex items-center text-sm text-muted-foreground'>
         <CommentVotes
           commentId={comment.id}
           initialVote={currentVote}
           initialVotesAmt={votesAmt}
         />
-
-        <Button
-          variant='ghost'
-          size='xs'
+        <button
+          className='h-10 px-3 font-semibold'
           onClick={() => {
             if (!session) return router.push('/sign-in');
             setIsReplying(true);
           }}
         >
-          <MessageSquare className='h-4 w-4 mr-1.5' />
           Reply
-        </Button>
-
-        {isReplying ? (
-          <div className='grid w-full gap-1.5'>
-            <Label className='text-xs '>{`replying as u/${session?.user.username}`}</Label>
-            <div className='mt-2'>
-              <Textarea
-                id='comment'
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                rows={1}
-                placeholder='Post your reply!'
-              />
-
-              <div className='mt-2 flex justify-end gap-2'>
-                <Button
-                  tabIndex={-1}
-                  variant='outline'
-                  onClick={() => setIsReplying(false)}
-                >
-                  Cancel
-                </Button>
-                <Button
-                  isLoading={isLoading}
-                  disabled={input.length === 0}
-                  onClick={() => {
-                    if (!input) return;
-                    postComment({
-                      postId,
-                      text: input,
-                      replyToId: comment.replyToId ?? comment.id,
-                    });
-                  }}
-                >
-                  Post
-                </Button>
-              </div>
-            </div>
-          </div>
-        ) : null}
+        </button>
       </div>
+
+      {isReplying && (
+        <div className='mt-1'>
+          <Textarea
+            autoFocus
+            aria-label={`Reply to u/${comment.author.username}`}
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            rows={1}
+            placeholder={`Reply to u/${comment.author.username}`}
+            className='min-h-[44px] py-2.5 text-base md:text-[0.9375rem]'
+          />
+          <div className='mt-2 flex justify-end gap-2'>
+            <Button variant='outline' onClick={() => setIsReplying(false)}>
+              Cancel
+            </Button>
+            <Button
+              isLoading={isLoading}
+              disabled={input.trim().length === 0}
+              onClick={() =>
+                postComment({
+                  postId,
+                  text: input,
+                  replyToId: comment.replyToId ?? comment.id,
+                })
+              }
+            >
+              Post
+            </Button>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
