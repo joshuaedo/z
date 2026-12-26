@@ -96,7 +96,10 @@ const Post: FC<PostProps> = ({
               } relative text-sm w-full overflow-clip`}
               ref={pRef}
             >
-              <a href={`/z/${communityName}/post/${post.id}`}>
+              <a
+                href={`/z/${communityName}/post/${post.id}`}
+                aria-label={titleExists ? `Read ${post.title}` : "Read this post"}
+              >
                 <EditorOutput content={post.content} />
               </a>
               {pRef.current?.clientHeight === 160 ? (

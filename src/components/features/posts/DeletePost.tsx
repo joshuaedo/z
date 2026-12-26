@@ -72,7 +72,7 @@ const DeletePost: FC<DeletePostProps> = ({ post, isPage }) => {
     <>
       <div className='absolute top-1.5 right-0'>
         <DropdownMenu>
-          <DropdownMenuTrigger>
+          <DropdownMenuTrigger aria-label='Post options'>
             <MoreVertical className='h-4 w-4' />
           </DropdownMenuTrigger>
           <DropdownMenuContent>

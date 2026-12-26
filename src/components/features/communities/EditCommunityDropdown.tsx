@@ -21,7 +21,7 @@ const EditCommunityDropdown: FC<EditCommunityDropdownProps> = ({
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger>
+      <DropdownMenuTrigger aria-label="Community options">
         <MoreVertical className="flex h-4 w-4" />
       </DropdownMenuTrigger>
       <DropdownMenuContent>

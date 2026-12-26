@@ -32,7 +32,7 @@ const UserAccountNav: FC<UserAccountNavProps> = ({ user }) => {
         />
 
         <DropdownMenu>
-          <DropdownMenuTrigger>
+          <DropdownMenuTrigger aria-label='Account options'>
             <MoreVertical className='h-4 w-4' />
           </DropdownMenuTrigger>
           <DropdownMenuContent>

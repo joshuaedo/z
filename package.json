@@ -82,5 +82,8 @@
     "@types/editorjs__header": "^2.6.0",
     "@types/lodash": "^4.14.202",
     "@types/lodash.debounce": "^4.0.7"
+  },
+  "engines": {
+    "node": "22.x"
   }
 }

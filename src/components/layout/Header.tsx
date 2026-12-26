@@ -46,7 +46,7 @@ const Header = () => {
   const DefaultHeader = () => (
     <>
       <DropdownMenu>
-        <DropdownMenuTrigger>
+        <DropdownMenuTrigger aria-label="Open menu">
           <UserAvatar
             className="h-6 w-6"
             user={{
@@ -62,7 +62,7 @@ const Header = () => {
         </DropdownMenuContent>
       </DropdownMenu>
       <div className="absolute left-1/2 transform -translate-x-1/2 text-center">
-        <Link href="/">
+        <Link href="/" aria-label="Home">
           <Icons.logo className="h-8 w-8" />
         </Link>
       </div>
