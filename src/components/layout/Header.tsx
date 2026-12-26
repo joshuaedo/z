@@ -15,11 +15,11 @@ import { useQuery } from "@tanstack/react-query";
 import axios from "axios";
 import type { PublicUser } from '@/lib/public-user';
 import { ArrowLeftIcon } from "lucide-react";
-import { Button } from "../ui/Button";
+import { Button, buttonVariants } from "../ui/Button";
 
 const Header = () => {
   const router = useRouter();
-  const { data: session } = useSession();
+  const { data: session, status } = useSession();
   const user = session?.user;
   const displayName = user?.name;
   const displayImage = user?.image;
@@ -66,6 +66,14 @@ const Header = () => {
           <Icons.logo className="h-8 w-8" />
         </Link>
       </div>
+      {status === "unauthenticated" && !pathname.startsWith("/sign-") && (
+        <Link
+          href="/sign-in"
+          className={buttonVariants({ className: "absolute right-3" })}
+        >
+          Sign in
+        </Link>
+      )}
     </>
   );
 

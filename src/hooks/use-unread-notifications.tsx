@@ -1,16 +1,18 @@
 import { UnreadNotifications } from "@/types/db";
 import { useQuery } from "@tanstack/react-query";
 import axios from "axios";
+import { useSession } from "next-auth/react";
 import { useEffect, useState } from "react";
 
 const useUnreadNotifications = (href: string) => {
+  const { status } = useSession();
   const { data: unreadNotifications } = useQuery({
     queryFn: async () => {
       const { data } = await axios.get(`/api/unread-notifications`);
       return data as UnreadNotifications;
     },
     queryKey: ["unread-notifications"],
-    enabled: true,
+    enabled: status === "authenticated",
   });
 
   const [notificationBadge, setNotificationBadge] = useState<React.ReactNode>(

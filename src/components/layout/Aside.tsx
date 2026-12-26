@@ -8,6 +8,7 @@ import CommunityAvatar from "../features/communities/CommunityAvatar";
 import { ThemeToggle } from "../ui/ThemeToggle";
 import { Plus } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
+import { useSession } from "next-auth/react";
 import axios from "axios";
 import { Community, Session } from "@prisma/client";
 import type { PublicUser } from '@/lib/public-user';
@@ -30,6 +31,7 @@ interface NavButtonProps {
 }
 
 const Aside = () => {
+  const { status } = useSession();
   const {
     data: asideResults,
     isFetched,
@@ -40,7 +42,7 @@ const Aside = () => {
       return data as AsideResults;
     },
     queryKey: ["aside"],
-    enabled: true,
+    enabled: status === "authenticated",
   });
   const user = asideResults?.user;
   const subs = asideResults?.subs;
@@ -101,7 +103,7 @@ const Aside = () => {
 
       {isFetching && <Loader className="md:hidden" />}
 
-      {!isFetching && isFetched && (
+      {(status === "unauthenticated" || (!isFetching && isFetched)) && (
         <>
           {user ? (
             <>
