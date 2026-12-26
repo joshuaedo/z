@@ -12,7 +12,7 @@ export type ExtendedPost = Post & {
   community: Community;
   votes: Vote[];
   author: PublicUser;
-  comments: Comment[];
+  comments: (Comment & { author?: { username: string | null } })[];
 };
 
 export type ExtendedMessage = Message & {

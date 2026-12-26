@@ -28,7 +28,7 @@ export type HomeThread = Awaited<ReturnType<typeof getThreads>>[number];
 
 // One thread per community: the one somebody other than its author replied to
 // most recently, then the picked ones.
-const getConversations = async () => {
+export const getConversations = async () => {
   const replies = await db.comment.findMany({
     where: { createdAt: { gt: PICKED_ON } },
     orderBy: { createdAt: 'desc' },

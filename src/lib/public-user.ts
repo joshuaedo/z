@@ -26,3 +26,9 @@ export type PublicUser = Prisma.UserGetPayload<{
 export type ProfileUser = Prisma.UserGetPayload<{
   select: typeof profileSelect;
 }>;
+
+// Comments for a feed: the oldest first, with only the name of who wrote them
+export const feedComments = {
+  orderBy: { createdAt: 'asc' },
+  include: { author: { select: { username: true } } },
+} as const;

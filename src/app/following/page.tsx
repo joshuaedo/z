@@ -1,8 +1,9 @@
 import { getAuthSession } from '@/lib/auth';
 import { db } from '@/lib/db';
+import YourCommunities from '@/components/features/home/YourCommunities';
 import FollowingFeed from '@/components/feeds/following/FollowingFeed';
 import SignInFireWall from '@/components/features/auth/SignInFireWall';
-import { publicUserSelect } from '@/lib/public-user';
+import { feedComments, publicUserSelect } from '@/lib/public-user';
 
 export const metadata = {
   title: 'Home on Z',
@@ -35,10 +36,8 @@ export default async function HomePage() {
 
   const posts = await db.post.findMany({
     where: {
-      community: {
-        name: {
-          in: followedCommunities.map(({ community }) => community.id),
-        },
+      communityId: {
+        in: followedCommunities.map(({ communityId }) => communityId),
       },
     },
     orderBy: {
@@ -47,7 +46,7 @@ export default async function HomePage() {
     include: {
       votes: true,
       author: { select: publicUserSelect },
-      comments: true,
+      comments: feedComments,
       community: true,
     },
     take: 15,
@@ -55,7 +54,15 @@ export default async function HomePage() {
 
   return (
     <div className={`relative`}>
-      {session ? <FollowingFeed initialPosts={posts} /> : <SignInFireWall />}
+      {session ? (
+        <>
+          {/* @ts-expect-error Server Component */}
+          <YourCommunities userId={session.user.id} />
+          <FollowingFeed initialPosts={posts} />
+        </>
+      ) : (
+        <SignInFireWall />
+      )}
     </div>
   );
 }

@@ -1,11 +1,11 @@
 'use client';
 
-import { usePathname, useRouter } from 'next/navigation';
-import { Button } from '@/components/ui/Button';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { cn } from '@/lib/utils';
 import { useSession } from 'next-auth/react';
 
 const HomeFeedToggle = () => {
-  const router = useRouter();
   const pathname = usePathname();
   const { data: session } = useSession();
   const isUserLoggedIn = session?.user;
@@ -16,26 +16,29 @@ const HomeFeedToggle = () => {
   }
 
   return (
-    <div className='flex w-full items-center justify-center mb-6'>
-      <div className='overflow-hidden max-w-4xl h-fit flex items-center justify-evenly rounded-lg bg-white dark:bg-[#000000] shadow dark:border border-[#333333] px-7 py-5 text-xl'>
-        <Button
-          variant='ghost'
-          onClick={() => router.push('/')}
-          className={`${pathname === '/' ? 'font-bold' : 'font-medium'}`}
+    <nav
+      aria-label='Feeds'
+      className='mb-4 flex gap-6 border-b border-zinc-200 px-1 dark:border-[#333333]'
+    >
+      {[
+        { path: '/', label: 'For you' },
+        { path: '/following', label: 'Following' },
+      ].map(({ path, label }) => (
+        <Link
+          key={path}
+          href={path}
+          aria-current={pathname === path ? 'page' : undefined}
+          className={cn(
+            '-mb-px border-b-2 pb-3 pt-1 text-lg font-bold',
+            pathname === path
+              ? 'border-purple-500'
+              : 'border-transparent text-muted-foreground'
+          )}
         >
-          For You
-        </Button>
-        <Button
-          variant='ghost'
-          onClick={() => router.push('/following')}
-          className={`${
-            pathname === '/following' ? 'font-bold' : 'font-medium'
-          }`}
-        >
-          Following
-        </Button>
-      </div>
-    </div>
+          {label}
+        </Link>
+      ))}
+    </nav>
   );
 };
 

@@ -11,11 +11,16 @@ import Post from '../../features/posts/Post';
 import Loader from '@/components/ui/Loader';
 
 interface ForYouPostsProps {
+  opening: ExtendedPost[];
   initialPosts: ExtendedPost[];
   communityName?: string;
 }
 
-const ForYouPosts: FC<ForYouPostsProps> = ({ initialPosts, communityName }) => {
+const ForYouPosts: FC<ForYouPostsProps> = ({
+  opening,
+  initialPosts,
+  communityName,
+}) => {
   const lastPostRef = useRef<HTMLElement>(null);
 
   const { ref, entry } = useIntersection({
@@ -49,7 +54,11 @@ const ForYouPosts: FC<ForYouPostsProps> = ({ initialPosts, communityName }) => {
     }
   }, [entry, fetchNextPage]);
 
-  const posts = data?.pages.flatMap((page) => page) ?? initialPosts;
+  const newest = data?.pages.flatMap((page) => page) ?? initialPosts;
+  const posts = [
+    ...opening,
+    ...newest.filter(({ id }) => !opening.some((post) => post.id === id)),
+  ];
 
   return (
     <ul className='flex flex-col space-y-6'>

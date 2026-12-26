@@ -2,12 +2,14 @@
 
 import { formatTimeToNow } from "@/lib/utils";
 import { Post as PostType, Vote } from "@prisma/client";
-import type { PublicUser } from '@/lib/public-user';
-import { MessageSquare } from "lucide-react";
-import { FC, useRef } from "react";
-import EditorOutput from "../../ui/EditorOutput";
+import type { PublicUser } from "@/lib/public-user";
+import { postParagraphs, postPicture } from "@/lib/post-text";
+import { cn } from "@/lib/utils";
+import { FC } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
+import CommunityPicture from "../home/CommunityPicture";
 import DeletePost from "./DeletePost";
 import VoteClient from "../votes/VoteClient";
 
@@ -18,6 +20,13 @@ interface PostProps {
   post: PostType & {
     author: PublicUser;
     votes: Vote[];
+    community?: { image: string | null };
+    comments?: {
+      id: string;
+      text: string;
+      replyToId: string | null;
+      author?: { username: string | null };
+    }[];
   };
   commentAmt: number;
   votesAmt: number;
@@ -31,100 +40,133 @@ const Post: FC<PostProps> = ({
   votesAmt,
   currentVote,
 }) => {
-  const pRef = useRef<HTMLDivElement>(null);
   const { data: session } = useSession();
   const isAuthor = session?.user.id === post.author.id;
-  const titleExists = post?.title && post?.title !== "" && post?.title !== " ";
+  const title = post.title?.trim();
+  const paragraphs = postParagraphs(post.content);
+  const picture = postPicture(post.content);
+  const threadPath = `/z/${communityName}/post/${post.id}`;
+  const firstComment = post.comments?.find(
+    (comment) => !comment.replyToId && comment.author?.username,
+  );
+  // That comment and the replies under it, up to three in all
+  const shown = (post.comments ?? [])
+    .filter(
+      ({ id, replyToId }) =>
+        firstComment && (id === firstComment.id || replyToId === firstComment.id),
+    )
+    .slice(0, 3);
 
   return (
-    <>
-      <div className="rounded-md bg-white dark:bg-[#000000] shadow dark:border border-[#333333]">
-        <div
-          className={`${
-            titleExists ? "py-4" : "py-2"
-          } pr-4 md:px-6  flex justify-between`}
-        >
-          <VoteClient
-            postId={post?.id}
-            initialVotesAmt={votesAmt}
-            initialVote={currentVote?.type}
-          />
-
-          <div className="w-0 flex-1 relative">
-            <div
-              className={`${
-                titleExists ? "max-h-40" : "max-h-20"
-              } mt-1 text-2xs text-muted-foreground pr-4 md:pr-0`}
-            >
-              {communityName ? (
-                <>
-                  <a
-                    className="underline  dark:text-white text-sm underline-offset-2"
-                    href={`/z/${communityName}`}
-                  >
-                    z/{communityName}
-                  </a>
-
-                  <span className="px-1">•</span>
-                </>
-              ) : null}
-              {post?.author?.username && (
-                <span className="">
-                  Posted by{" "}
-                  <Link href={`/u/${post.author.username}`}>
-                    {post?.author?.username?.length < 3
-                      ? post.author.username
-                      : `u/${post.author.username}`}
-                  </Link>{" "}
-                </span>
-              )}
-              {formatTimeToNow(new Date(post.createdAt))}
-            </div>
-
-            {isAuthor && <DeletePost post={post} isPage={false} />}
-
-            {titleExists && (
-              <a href={`/z/${communityName}/post/${post.id}`}>
-                <h1 className="text-lg font-semibold py-2 leading-6 dark:text-white">
-                  {post.title}
-                </h1>
-              </a>
-            )}
-
-            <div
-              className={`${
-                titleExists ? "max-h-40" : "max-h-20 py-3"
-              } relative text-sm w-full overflow-clip`}
-              ref={pRef}
-            >
-              <a
-                href={`/z/${communityName}/post/${post.id}`}
-                aria-label={titleExists ? `Read ${post.title}` : "Read this post"}
-              >
-                <EditorOutput content={post.content} />
-              </a>
-              {pRef.current?.clientHeight === 160 ? (
-                <div
-                  className={`${
-                    titleExists ? "h-24" : "h-12"
-                  } absolute bottom-0 w-full bg-gradient-to-t from-white  dark:from-black to-transparent`}
-                />
-              ) : null}
-            </div>
-          </div>
-        </div>
-
-        <div className="bg-gray-50 dark:bg-[#0A0A0A] z-20 text-sm p-4 sm:px-6">
-          <a
-            className="w-fit flex items-center gap-2"
-            href={`/z/${communityName}/post/${post.id}`}
+    <article className="overflow-hidden rounded-md border border-zinc-200 bg-white dark:border-[#333333] dark:bg-[#000000]">
+      <div className="relative flex items-center gap-3 px-4 pr-12 pt-4">
+        <CommunityPicture
+          community={{
+            name: communityName,
+            image: post.community?.image ?? null,
+          }}
+          size={40}
+        />
+        <div className="min-w-0">
+          <Link
+            href={`/z/${communityName}`}
+            className="block break-words font-bold leading-snug"
           >
-            <MessageSquare className="h-4 w-4" />
-            {` ${commentAmt} comment${commentAmt === 1 ? "" : "s"}`}
-          </a>
+            z/{communityName}
+          </Link>
+          <p className="text-sm text-muted-foreground">
+            {post.author.username && (
+              <>
+                <Link href={`/u/${post.author.username}`}>
+                  u/{post.author.username}
+                </Link>
+                ,{" "}
+              </>
+            )}
+            {formatTimeToNow(new Date(post.createdAt))}
+          </p>
         </div>
+        {isAuthor && (
+          <div className="absolute right-4 top-4">
+            <DeletePost post={post} isPage={false} />
+          </div>
+        )}
       </div>
-    </>
+
+      <div className="px-4 pb-4 pt-3">
+        <Link
+          href={threadPath}
+          className="block"
+          aria-label={title ? undefined : "Read this post"}
+        >
+          {title && (
+            <h2 className="mb-1 break-words text-[1.0625rem] font-bold leading-snug">
+              {title}
+            </h2>
+          )}
+          {paragraphs.length > 0 && (
+            <div
+              className={cn(
+                "line-clamp-5 space-y-1.5 break-words",
+                title
+                  ? "text-[0.9375rem]"
+                  : "text-lg font-semibold leading-snug",
+              )}
+            >
+              {paragraphs.map((paragraph, index) => (
+                <p key={index}>{paragraph}</p>
+              ))}
+            </div>
+          )}
+          {picture && (
+            <div className="relative mt-3 h-64 overflow-hidden rounded-md bg-zinc-100 dark:bg-[#0A0A0A] md:h-80">
+              <Image
+                src={picture}
+                alt=""
+                fill
+                sizes="(min-width: 768px) 640px, 100vw"
+                className="object-contain"
+              />
+            </div>
+          )}
+        </Link>
+
+        {shown.length > 0 && (
+          <ul className="mt-3 space-y-2.5">
+            {shown.map((comment) => (
+              <li
+                key={comment.id}
+                className={cn(
+                  "break-words border-l-2 pl-3 text-[0.9375rem]",
+                  comment.replyToId
+                    ? "ml-3.5 border-zinc-200 dark:border-[#333333]"
+                    : "border-purple-500",
+                )}
+              >
+                <p className="text-[0.8125rem] font-semibold text-muted-foreground">
+                  u/{comment.author?.username}
+                </p>
+                <p className="line-clamp-3">{comment.text}</p>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      <div className="flex items-center justify-between gap-3 border-t border-zinc-200 bg-gray-50 pl-2 pr-4 text-sm dark:border-[#333333] dark:bg-[#0A0A0A]">
+        <VoteClient
+          inline
+          postId={post.id}
+          initialVotesAmt={votesAmt}
+          initialVote={currentVote?.type}
+        />
+        <Link href={threadPath} className="py-3 font-semibold">
+          {commentAmt === 0
+            ? "Be the first to reply"
+            : `${commentAmt} comment${commentAmt === 1 ? "" : "s"}`}
+        </Link>
+      </div>
+    </article>
   );
 };
 

@@ -24,3 +24,12 @@ export function postParagraphs(content: unknown): string[] {
     )
     .filter(Boolean);
 }
+
+// The address of the first picture in a post, if it has one.
+export function postPicture(content: unknown): string | null {
+  const blocks = (content as { blocks?: unknown } | null)?.blocks;
+  if (!Array.isArray(blocks)) return null;
+
+  const url = blocks.find((block) => block?.type === 'image')?.data?.file?.url;
+  return typeof url === 'string' ? url : null;
+}

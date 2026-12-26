@@ -1,6 +1,6 @@
 import { db } from '@/lib/db';
 import { z } from 'zod';
-import { publicUserSelect } from '@/lib/public-user';
+import { feedComments, publicUserSelect } from '@/lib/public-user';
 
 export async function GET(req: Request) {
   const url = new URL(req.url);
@@ -38,7 +38,7 @@ export async function GET(req: Request) {
         community: true,
         votes: true,
         author: { select: publicUserSelect },
-        comments: true,
+        comments: feedComments,
       },
       where: whereClause,
     });
