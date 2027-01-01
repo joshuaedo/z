@@ -6,14 +6,13 @@ import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
 interface EditCommunityPageProps {
-  params: {
+  params: Promise<{
     slug: string;
-  };
+  }>;
 }
 
-export const generateMetadata = async ({
-  params,
-}: EditCommunityPageProps): Promise<Metadata> => {
+export const generateMetadata = async (props: EditCommunityPageProps): Promise<Metadata> => {
+  const params = await props.params;
   const community = await getCommunityByName(params.slug);
 
   return {
@@ -37,7 +36,8 @@ export const generateMetadata = async ({
   };
 };
 
-const EditCommunityPage = async ({ params }: EditCommunityPageProps) => {
+const EditCommunityPage = async (props: EditCommunityPageProps) => {
+  const params = await props.params;
   const session = await getAuthSession();
 
   const community = await getCommunityByName(params.slug);

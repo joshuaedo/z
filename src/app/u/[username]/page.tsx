@@ -10,9 +10,8 @@ import { publicUserSelect } from '@/lib/public-user';
 export const dynamic = "force-dynamic";
 export const fetchCache = "force-no-store";
 
-export async function generateMetadata({
-  params,
-}: UserPageProps): Promise<Metadata> {
+export async function generateMetadata(props: UserPageProps): Promise<Metadata> {
+  const params = await props.params;
   const { username } = params;
 
   const user = await getUserByUsername(username);
@@ -50,12 +49,13 @@ export async function generateMetadata({
 }
 
 interface UserPageProps {
-  params: {
+  params: Promise<{
     username: string;
-  };
+  }>;
 }
 
-const UserPage = async ({ params }: UserPageProps) => {
+const UserPage = async (props: UserPageProps) => {
+  const params = await props.params;
   const { username } = params;
 
   const session = await getAuthSession();

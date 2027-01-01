@@ -7,9 +7,8 @@ import { Metadata } from "next";
 import { publicUserSelect } from '@/lib/public-user';
 import { redirect } from "next/navigation";
 
-export async function generateMetadata({
-  params,
-}: ConversationPageProps): Promise<Metadata> {
+export async function generateMetadata(props: ConversationPageProps): Promise<Metadata> {
+  const params = await props.params;
   const { username } = params;
 
   const user = await getUserByUsername(username);
@@ -47,12 +46,13 @@ export async function generateMetadata({
 }
 
 interface ConversationPageProps {
-  params: {
+  params: Promise<{
     username: string;
-  };
+  }>;
 }
 
-const ConversationPage = async ({ params }: ConversationPageProps) => {
+const ConversationPage = async (props: ConversationPageProps) => {
+  const params = await props.params;
   const { username } = params;
 
   const session = await getAuthSession();

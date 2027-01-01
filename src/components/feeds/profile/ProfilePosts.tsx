@@ -12,7 +12,7 @@ interface ProfilePostsProps {
   communityName?: string;
 }
 
-const ProfilePosts = async ({
+const ProfilePosts = ({
   initialPosts,
   communityName,
 }: ProfilePostsProps) => {

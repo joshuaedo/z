@@ -11,7 +11,8 @@ import CommunityFeed from "@/components/feeds/community/CommunityFeed";
 import SubscribeLeaveToggle from "@/components/features/auth/SubscribeLeaveToggle";
 import { getCommunityByName } from "@/lib/community";
 
-export const generateMetadata = async ({ params }: SlugPageProps) => {
+export const generateMetadata = async (props: SlugPageProps) => {
+  const params = await props.params;
   const { slug } = params;
 
   const community = await getCommunityByName(slug);
@@ -44,12 +45,13 @@ export const generateMetadata = async ({ params }: SlugPageProps) => {
 };
 
 interface SlugPageProps {
-  params: {
+  params: Promise<{
     slug: string;
-  };
+  }>;
 }
 
-const SlugPage = async ({ params }: SlugPageProps) => {
+const SlugPage = async (props: SlugPageProps) => {
+  const params = await props.params;
   const { slug } = params;
 
   const session = await getAuthSession();

@@ -17,12 +17,13 @@ export const metadata = {
 };
 
 interface SubmitPageProps {
-  params: {
+  params: Promise<{
     slug: string;
-  };
+  }>;
 }
 
-const SubmitPage = async ({ params }: SubmitPageProps) => {
+const SubmitPage = async (props: SubmitPageProps) => {
+  const params = await props.params;
   const community = await getCommunityByName(params.slug);
 
   if (!community) return notFound();

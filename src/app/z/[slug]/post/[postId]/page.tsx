@@ -15,17 +15,16 @@ import { publicUserSelect } from '@/lib/public-user';
 import { countVotes, formatTimeToNow } from '@/lib/utils';
 
 interface PostPageProps {
-  params: {
+  params: Promise<{
     postId: string;
-  };
+  }>;
 }
 
 export const dynamic = 'force-dynamic';
 export const fetchCache = 'force-no-store';
 
-export const generateMetadata = async ({
-  params,
-}: PostPageProps): Promise<Metadata> => {
+export const generateMetadata = async (props: PostPageProps): Promise<Metadata> => {
+  const params = await props.params;
   const post = await db.post.findUnique({
     where: { id: params.postId },
     select: { title: true, author: { select: { username: true } } },
@@ -49,7 +48,8 @@ export const generateMetadata = async ({
   };
 };
 
-const PostPage = async ({ params }: PostPageProps) => {
+const PostPage = async (props: PostPageProps) => {
+  const params = await props.params;
   const [session, post] = await Promise.all([
     getAuthSession(),
     db.post.findUnique({

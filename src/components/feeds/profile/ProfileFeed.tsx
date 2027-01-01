@@ -37,12 +37,10 @@ const ProfileFeed: FC<ProfileFeedProps> = ({ posts, replies }) => {
       </div>
       {!isReply ? (
         <Suspense fallback={<Loader />}>
-          {/* @ts-expect-error Server Component */}
           <ProfilePosts initialPosts={posts} />
         </Suspense>
       ) : (
         <Suspense fallback={<Loader />}>
-          {/* @ts-expect-error Server Component */}
           <ProfilePosts initialPosts={replies} />
         </Suspense>
       )}
